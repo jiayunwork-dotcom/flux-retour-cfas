@@ -13,9 +13,10 @@
   "type": "module",
   "scripts": {
     "dev": "yarn predev && next dev",
-    "build": "yarn prebuild && next build",
+    "build": "yarn prebuild && next build && node --experimental-strip-types scripts/sourcemaps/postbuild.ts",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test:sourcemaps:terminal": "bash tests/sourcemaps/terminal-regression.sh",
     "lint:scss": "stylelint \"app/**/*.scss\" \"styles/**/*.scss\"",
     "lint:scss:fix": "stylelint \"app/**/*.scss\" \"styles/**/*.scss\" --fix",
     "predev": "rm -rf .next && react-dsfr update-icons",

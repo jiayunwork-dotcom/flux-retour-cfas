@@ -39,9 +39,6 @@ const nextConfig = {
   sassOptions: {
     charset: false,
   },
-  sentry: {
-    hideSourceMaps: false,
-  },
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -158,8 +155,24 @@ const nextConfig = {
   },
 };
 
+// La release des cartes doit être celle du SDK (publicConfig.version, issue de
+// NEXT_PUBLIC_VERSION) pour que le symbolication serve les mêmes artefacts.
+const sentryRelease = process.env.SENTRY_RELEASE || process.env.NEXT_PUBLIC_VERSION;
+
 export default withSentryConfig(
   withPlausibleProxy()(nextConfig),
-  { silent: true, dryRun: !process.env.NEXT_PUBLIC_SENTRY_DSN },
-  { hideSourcemaps: false }
+  // Le plugin webpack Sentry natif est désactivé : il uploaderait toutes les
+  // cartes, y compris celles purement tierces/runtime, et ne sait pas
+  // distinguer les sources `ui`/`shared` des dépendances homonymes. La
+  // sélection filtrée, l'envoi vers le récepteur (SENTRY_URL local ou
+  // UI_SOURCEMAP_RECEIVER_URL) puis le nettoyage du public (suppression des
+  // .map et des directives sourceMappingURL) sont assurés par
+  // ui/scripts/sourcemaps/postbuild.ts, lancé après `next build` via le
+  // script `build` du package ui. `productionBrowserSourceMaps` reste activé
+  // pour produire des cartes de qualité identique à la construction initiale.
+  { silent: true, release: sentryRelease },
+  {
+    disableClientWebpackPlugin: true,
+    disableServerWebpackPlugin: true,
+  }
 );
